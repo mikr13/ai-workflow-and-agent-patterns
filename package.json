@@ -1,5 +1,5 @@
 {
-  "name": "ai-workflow-patterns",
+  "name": "ai-workflow-and-agent-patterns",
   "version": "1.0.0",
   "description": "Interactive learning repository for AI workflow patterns",
   "module": "src/index.ts",

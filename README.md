@@ -1,4 +1,4 @@
-# AI Workflow Patterns - Learning Repository
+# AI Workflow & Agent Patterns - Learning Repository
 
 A practical, hands-on learning repository for understanding and implementing AI agentic workflow patterns. This repo provides working code examples of different LLM workflow patterns based on [Anthropic's research on building effective agents](https://www.anthropic.com/engineering/building-effective-agents).
 

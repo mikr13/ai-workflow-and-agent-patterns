@@ -16,7 +16,11 @@
     "routing": "bun run src/workflow-examples/3-workflow-routing.ts",
     "parallelism": "bun run src/workflow-examples/4-parallelism.ts",
     "orchestrator-workers": "bun run src/workflow-examples/5-orchestrator-workers.ts",
-    "evaluator-optimizer": "bun run src/workflow-examples/6-evaluator-optimizer.ts"
+    "evaluator-optimizer": "bun run src/workflow-examples/6-evaluator-optimizer.ts",
+    "agent:basic": "bun run src/agent-examples/1-basic-autonomous-agent.ts",
+    "agent:coding": "bun run src/agent-examples/2-coding-agent.ts",
+    "agent:support": "bun run src/agent-examples/3-customer-support-agent.ts",
+    "agent:practices": "bun run src/agent-examples/4-agent-best-practices.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.7",

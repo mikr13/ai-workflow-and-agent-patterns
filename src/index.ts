@@ -40,6 +40,36 @@ const workflows = [
     file: "src/workflow-examples/6-evaluator-optimizer.ts",
     key: "5",
   },
+  {
+    name: "─────────────────────────────────",
+    description: "🤖 AGENT PATTERNS (Autonomous) 🤖",
+    file: "",
+    key: "separator",
+  },
+  {
+    name: "🤖  Basic Autonomous Agent",
+    description: "Agent loop with environmental feedback",
+    file: "src/agent-examples/1-basic-autonomous-agent.ts",
+    key: "a1",
+  },
+  {
+    name: "🤖  Coding Agent",
+    description: "Test-driven bug fixing with iteration",
+    file: "src/agent-examples/2-coding-agent.ts",
+    key: "a2",
+  },
+  {
+    name: "🤖  Customer Support Agent",
+    description: "Multi-source data with measurable success",
+    file: "src/agent-examples/3-customer-support-agent.ts",
+    key: "a3",
+  },
+  {
+    name: "🤖  Agent Best Practices",
+    description: "Simplicity, transparency, ACI design",
+    file: "src/agent-examples/4-agent-best-practices.ts",
+    key: "a4",
+  },
 ];
 
 // ANSI color codes
@@ -86,11 +116,11 @@ function printBanner() {
 }
 
 function printMenu(selectedIndex: number, scrollOffset: number) {
-  const visibleItems = 6; // Show 6 items at a time
+  const visibleItems = 10; // Show 10 items at a time to accommodate both sections
   const start = scrollOffset;
   const end = Math.min(start + visibleItems, workflows.length);
 
-  console.log(`${colors.bright}  Select a workflow to run:${colors.reset}`);
+  console.log(`${colors.bright}  Select a workflow or agent to run:${colors.reset}`);
   console.log();
 
   // Show scroll indicator at top
@@ -103,6 +133,16 @@ function printMenu(selectedIndex: number, scrollOffset: number) {
   // Display visible workflows
   for (let i = start; i < end; i++) {
     const workflow = workflows[i];
+
+    // Handle separator
+    if (workflow.key === "separator") {
+      console.log();
+      console.log(`  ${colors.magenta}${colors.bright}${workflow.name}${colors.reset}`);
+      console.log(`  ${colors.dim}${workflow.description}${colors.reset}`);
+      console.log();
+      continue;
+    }
+
     const isSelected = i === selectedIndex;
     const prefix = isSelected ? `${colors.green}  ▶ ` : "    ";
     const nameColor = isSelected ? colors.bright + colors.green : colors.cyan;
@@ -177,7 +217,7 @@ async function runWorkflow(workflowFile: string, workflowName: string) {
 async function showInteractiveMenu() {
   let selectedIndex = 0;
   let scrollOffset = 0;
-  const visibleItems = 6;
+  const visibleItems = 10;
 
   const rl = createInterface({
     input,
@@ -209,6 +249,12 @@ async function showInteractiveMenu() {
       } else if (key === "\r" || key === "\n") {
         // Enter - select workflow
         const selected = workflows[selectedIndex];
+
+        // Skip separator items
+        if (selected.key === "separator" || !selected.file) {
+          render();
+          return;
+        }
 
         // Remove the main keypress handler temporarily
         input.off("data", handleKeypress);
@@ -247,6 +293,10 @@ async function showInteractiveMenu() {
         // Up arrow
         if (selectedIndex > 0) {
           selectedIndex--;
+          // Skip separator when navigating
+          if (workflows[selectedIndex].key === "separator" && selectedIndex > 0) {
+            selectedIndex--;
+          }
           if (selectedIndex < scrollOffset) {
             scrollOffset = Math.max(0, scrollOffset - 1);
           }
@@ -256,6 +306,10 @@ async function showInteractiveMenu() {
         // Down arrow
         if (selectedIndex < workflows.length - 1) {
           selectedIndex++;
+          // Skip separator when navigating
+          if (workflows[selectedIndex].key === "separator" && selectedIndex < workflows.length - 1) {
+            selectedIndex++;
+          }
           if (selectedIndex >= scrollOffset + visibleItems) {
             scrollOffset = Math.min(
               workflows.length - visibleItems,

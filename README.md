@@ -40,7 +40,17 @@ According to Anthropic's research, **workflows** are agentic systems where LLMs 
 - ✅ Clear debugging and optimization paths
 - ✅ Lower complexity than fully autonomous agents
 
-> **Note**: This repository currently focuses on **workflow patterns**. Autonomous agent patterns will be added as learning progresses.
+## 🗂️ Repository Structure
+
+This repository contains two main sections:
+
+### 1️⃣ Workflow Patterns (`src/workflow-examples/`)
+
+Agentic systems where LLMs and tools are orchestrated through predefined code paths.
+
+### 2️⃣ Agent Patterns (`src/agent-examples/`) ⭐ NEW
+
+Autonomous systems that observe, plan, and operate independently using tools in a loop.
 
 ## 🗂️ Workflow Patterns Implemented
 
@@ -188,6 +198,329 @@ Each pattern is implemented as a standalone TypeScript file using the [Vercel AI
 
 ---
 
+## 🤖 Agent Patterns Implemented
+
+Based on [Anthropic's "Building Effective Agents"](https://www.anthropic.com/engineering/building-effective-agents) article, these examples demonstrate autonomous agents that use tools in a loop.
+
+### 📚 What Are Agents?
+
+From Anthropic's article:
+
+> "Agents are emerging in production as LLMs mature in key capabilities—understanding complex inputs, engaging in reasoning and planning, using tools reliably, and recovering from errors. Agents begin their work with either a command from, or interactive discussion with, the human user. Once the task is clear, agents plan and operate independently."
+
+**Key characteristics:**
+
+- Operate in a loop with environmental feedback
+- Use tools to take actions
+- Maintain stopping conditions for control
+- Gain "ground truth" from environment at each step
+
+### 🎯 Agent Core Principles
+
+These examples demonstrate three core principles for effective agents:
+
+#### 1. Maintain Simplicity
+
+- Start simple and add complexity only when measured improvements demand it
+- Agents are typically just LLMs using tools in a loop
+- Don't over-engineer
+
+#### 2. Prioritize Transparency
+
+- Explicitly show agent planning steps
+- Make reasoning visible to users
+- Log decisions and actions
+
+#### 3. Craft Agent-Computer Interface (ACI) Carefully
+
+- Invest in tool documentation like you would in UX design
+- Clear parameter names and descriptions
+- Include examples and edge cases
+- "Poka-yoke" (mistake-proof) your tools
+
+### 📁 Agent Examples
+
+#### 1️⃣ Basic Autonomous Agent
+
+**File:** [`1-basic-autonomous-agent.ts`](src/agent-examples/1-basic-autonomous-agent.ts)
+
+Demonstrates the fundamental agent loop:
+
+- Observes environment through tool results
+- Makes decisions based on context
+- Takes actions independently
+- Uses stopping conditions (maxSteps)
+
+**Key concepts:**
+
+- Tool-based environment interaction
+- Autonomous decision-making
+- Clear stopping conditions
+
+**Run:**
+
+```bash
+bun run agent:basic
+# or: bun run src/agent-examples/1-basic-autonomous-agent.ts
+```
+
+---
+
+#### 2️⃣ Coding Agent
+
+**File:** [`2-coding-agent.ts`](src/agent-examples/2-coding-agent.ts)
+
+Inspired by Anthropic's SWE-bench agent:
+
+- Reads and analyzes code
+- Runs tests to get feedback (ground truth)
+- Iteratively fixes bugs
+- Verifies solutions with automated tests
+
+**Key concepts:**
+
+- Verifiable output through tests
+- Iterative problem solving
+- Test-driven agent development
+- Code modification tools
+
+**From the article:**
+
+> "In our own implementation, agents can now solve real GitHub issues in the SWE-bench Verified benchmark based on the pull request description alone."
+
+**Run:**
+
+```bash
+bun run agent:coding
+# or: bun run src/agent-examples/2-coding-agent.ts
+```
+
+---
+
+#### 3️⃣ Customer Support Agent
+
+**File:** [`3-customer-support-agent.ts`](src/agent-examples/3-customer-support-agent.ts)
+
+Real-world application from Anthropic Appendix 1:
+
+- Conversational flow with action capabilities
+- Access to customer data and order history
+- Knowledge base integration
+- Measurable success (resolution)
+
+**Key concepts:**
+
+- Multi-data source integration
+- Action tools (refunds, updates)
+- Human oversight checkpoints
+- Success metrics
+
+**Why customer support works well for agents:**
+
+- Natural conversation flow
+- Clear success criteria (user-defined resolution)
+- Tool integration for data and actions
+- Measurable outcomes
+
+**Run:**
+
+```bash
+bun run agent:support
+# or: bun run src/agent-examples/3-customer-support-agent.ts
+```
+
+---
+
+#### 4️⃣ Agent Best Practices
+
+**File:** [`4-agent-best-practices.ts`](src/agent-examples/4-agent-best-practices.ts)
+
+Demonstrates the three core principles with code examples:
+
+- Simple agent design patterns
+- Transparent planning and execution
+- Well-designed tools following ACI principles
+
+**Key concepts:**
+
+- ✅ Good vs ❌ Bad tool design
+- Poka-yoke (mistake-proofing) tools
+- Clear documentation patterns
+- Visibility and transparency
+
+**Run:**
+
+```bash
+bun run agent:practices
+# or: bun run src/agent-examples/4-agent-best-practices.ts
+```
+
+---
+
+### 🛠️ Agent Technical Implementation
+
+All examples use the **Vercel AI SDK** with these key features:
+
+#### Tool Definition
+
+```typescript
+import { tool } from "ai";
+import { z } from "zod";
+
+const myTool = tool({
+  description: "Clear description with examples and edge cases",
+  inputSchema: z.object({
+    param: z.string().describe("Detailed parameter description"),
+  }),
+  execute: async ({ param }) => {
+    // Tool implementation
+    return result;
+  },
+});
+```
+
+#### Agent Loop with Stopping Conditions
+
+```typescript
+import { generateText, stepCountIs } from "ai";
+
+const result = await generateText({
+  model: openai("gpt-4-turbo"),
+  prompt: "Your task",
+  stopWhen: stepCountIs(5), // Maximum 5 steps
+  tools: { /* your tools */ },
+});
+```
+
+#### Accessing Agent Steps (Transparency)
+
+```typescript
+result.steps.forEach((step, index) => {
+  // See what tools were called
+  if (step.toolCalls) {
+    console.log(`Step ${index}: ${step.toolCalls.map(c => c.toolName)}`);
+  }
+  // See tool results
+  if (step.toolResults) {
+    console.log(`Results: ${JSON.stringify(step.toolResults)}`);
+  }
+});
+```
+
+### 🎓 When to Use Agents
+
+**Use agents for:**
+
+- Open-ended problems with unpredictable step counts
+- Tasks requiring autonomous decision-making
+- Problems where you trust LLM judgment
+- Scenarios with clear success criteria
+
+**Don't use agents for:**
+
+- Fixed, predictable workflows (use prompt chaining)
+- Tasks where exact control is needed
+- Simple single-step operations
+- Cost-sensitive applications (agents have higher costs)
+
+### 📖 Tool Design Best Practices
+
+From Anthropic's Appendix 2: "Prompt Engineering Your Tools"
+
+#### Good Tool Format Characteristics
+
+1. **Give the model space to think** - Don't box it into corners
+2. **Keep formats natural** - Similar to text on the internet
+3. **Minimize formatting overhead** - No complex counting or escaping
+4. **Clear documentation** - Like writing for a junior developer
+
+#### Example: File Editing Tool Design
+
+**❌ Bad (requires line counting before writing):**
+
+```typescript
+// Requires model to count lines accurately first
+diff(startLine: number, endLine: number, newContent: string)
+```
+
+**✅ Good (natural format):**
+
+```typescript
+// Full content, natural format, easier to write
+editFile(filePath: string, newContent: string)
+```
+
+#### Poka-Yoke (Mistake-Proofing)
+
+- Use absolute paths instead of relative (prevents navigation errors)
+- Validate inputs and provide clear error messages
+- Use enums for limited choices
+- Include examples in descriptions
+
+**From the article:**
+
+> "While building our agent for SWE-bench, we actually spent more time optimizing our tools than the overall prompt."
+
+### 📊 Agent Metrics to Track
+
+When building agents, monitor:
+
+1. **Step count** - How many iterations to complete task
+2. **Tool usage** - Which tools are called and how often
+3. **Success rate** - Did the agent complete the task?
+4. **Cost** - Token usage and API calls
+5. **Time** - How long to complete
+
+### 🔍 Debugging Agents
+
+#### Enable Verbose Logging
+
+```typescript
+result.steps.forEach((step, index) => {
+  console.log(`Step ${index + 1}:`);
+  console.log("Tool calls:", step.toolCalls);
+  console.log("Tool results:", step.toolResults);
+  console.log("Text:", step.text);
+});
+```
+
+#### Common Issues
+
+- **Agent loops indefinitely** - Check stopWhen condition
+- **Wrong tool selected** - Improve tool descriptions
+- **Tool fails** - Add error handling and better validation
+- **Poor decisions** - Refine prompt or add examples
+
+### 💡 Agent Key Takeaways
+
+1. **Agents = LLMs + Tools + Loop** - The implementation is often straightforward
+2. **Invest in Tools** - Spend as much time on ACI as you would on HCI
+3. **Measure Before Adding Complexity** - Start simple, add only when needed
+4. **Transparency Builds Trust** - Show users what the agent is doing
+5. **Test Extensively** - Agents need sandboxed testing environments
+
+**Quote from Anthropic:**
+
+> "Success in the LLM space isn't about building the most sophisticated system. It's about building the right system for your needs."
+
+### When to Use Agents vs Workflows
+
+**Use Agents when:**
+
+- Open-ended problems with unpredictable step counts
+- Tasks require autonomous decision-making
+- You trust the LLM's judgment
+- Clear success criteria exist
+
+**Use Workflows when:**
+
+- Tasks are well-defined
+- Steps can be predicted
+- Need maximum control and predictability
+- Cost sensitivity is high
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -271,7 +604,7 @@ bun run evaluator-optimizer
 4. Understand **Parallelization** for concurrent operations
 5. Study **Orchestrator-Workers** for dynamic decomposition
 6. Master **Evaluator-Optimizer** for iterative refinement
-7. *(Coming soon)* Autonomous agents
+7. Explore **Agent Patterns** for autonomous systems
 
 ## 📚 Additional Resources
 
@@ -299,7 +632,7 @@ MIT License - Feel free to use these examples for learning and development.
 
 Built as a learning project to understand modern AI workflow patterns and agentic systems. The implementations prioritize clarity and education over production optimization.
 
-**Status**: 🟢 Active development - Workflow patterns complete, Agent patterns coming soon
+**Status**: 🟢 Active development - Workflow and Agent patterns complete
 
 ---
 

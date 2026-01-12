@@ -239,18 +239,7 @@ bun run orchestrator-workers
 bun run evaluator-optimizer
 ```
 
-Or execute files directly:
-
-```bash
-bun run src/workflow-examples/1-augmented-llm.ts
-bun run src/workflow-examples/2-prompt-chaining-llm.ts
-bun run src/workflow-examples/3-workflow-routing.ts
-bun run src/workflow-examples/4-parallelism.ts
-bun run src/workflow-examples/5-orchestrator-workers.ts
-bun run src/workflow-examples/6-evaluator-optimizer.ts
-```
-
-Each file contains multiple examples. You can uncomment different examples in the `main()` function to test various scenarios.
+> Each file contains multiple examples. You can uncomment different examples in the `main()` function to test various scenarios.
 
 ## 🛠️ Technology Stack
 

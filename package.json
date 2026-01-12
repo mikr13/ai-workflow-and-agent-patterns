@@ -1,0 +1,30 @@
+{
+  "name": "ai-workflow-patterns",
+  "version": "1.0.0",
+  "description": "Interactive learning repository for AI workflow patterns",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "author": {
+    "name": "Mihir Kumar",
+    "email": "mihirpandey.13@gmail.com"
+  },
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "augmented-llm": "bun run src/workflow-examples/1-augmented-llm.ts",
+    "prompt-chaining": "bun run src/workflow-examples/2-prompt-chaining-llm.ts",
+    "routing": "bun run src/workflow-examples/3-workflow-routing.ts",
+    "parallelism": "bun run src/workflow-examples/4-parallelism.ts",
+    "orchestrator-workers": "bun run src/workflow-examples/5-orchestrator-workers.ts",
+    "evaluator-optimizer": "bun run src/workflow-examples/6-evaluator-optimizer.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^3.0.7",
+    "ai": "^6.0.27",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.6",
+    "typescript": "^5"
+  }
+}
